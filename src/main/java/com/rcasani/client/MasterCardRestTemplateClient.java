@@ -5,8 +5,8 @@ import com.rcasani.client.dto.CobroResponse;
 import com.rcasani.client.dto.ConsultarSaldoRequest;
 import com.rcasani.client.dto.ConsultarSaldoResponse;
 import com.rcasani.error.CobroErrorException;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
@@ -21,25 +21,33 @@ import java.math.BigDecimal;
 
 @Slf4j
 @Component
-@AllArgsConstructor
 public class MasterCardRestTemplateClient {
 
-    private static final String baseUrl = "http://localhost:40017/api/mastercard/cuenta";
-
+    private final String baseUrl;
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
+
+    public MasterCardRestTemplateClient(
+            @Value("${http-clients.external.api-mastercad-service-v1.base-url}")
+            String baseUrl,
+            RestTemplate restTemplate,
+            ObjectMapper objectMapper) {
+        this.baseUrl = baseUrl;
+        this.restTemplate = restTemplate;
+        this.objectMapper = objectMapper;
+    }
 
     public ConsultarSaldoResponse consultarSaldo(Long tarjetaId, BigDecimal cantidadRequerida) {
         ConsultarSaldoRequest request = new ConsultarSaldoRequest(tarjetaId.toString(), cantidadRequerida);
 
-        return restTemplate.postForObject(baseUrl + "/consultar-saldo", request, ConsultarSaldoResponse.class);
+        return restTemplate.postForObject(baseUrl + "/cuenta/consultar-saldo", request, ConsultarSaldoResponse.class);
     }
 
     public CobroResponse cobro(Long tarjetaId, BigDecimal cantidad) {
         CobroRequest request = new CobroRequest(tarjetaId.toString(), cantidad);
 
         try {
-            ResponseEntity<CobroResponse> response = restTemplate.exchange(baseUrl + "/cobro",
+            ResponseEntity<CobroResponse> response = restTemplate.exchange(baseUrl + "/cuenta/cobro",
                     HttpMethod.POST,
                     new HttpEntity<>(request),
                     CobroResponse.class);
