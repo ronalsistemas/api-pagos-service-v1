@@ -2,7 +2,7 @@
 #  servlet:
 #    context-path: /api/v1
 
-pring:
+spring:
   application:
     name: api-pagos-service-v1
 #  datasource:
